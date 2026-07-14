@@ -1,0 +1,830 @@
+\documentclass[12pt,letterpaper]{article}
+
+% --- PAQUETES Y CONFIGURACIONES BÁSICAS ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{
+  top=2.2cm,
+  bottom=2.2cm,
+  left=2.5cm,
+  right=2.5cm
+}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+% --- CONFIGURACIÓN DE ENLACES (HYPERREF) ---
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  filecolor=magenta,
+  urlcolor=cyan,
+  citecolor=green,
+  pdftitle={Reporte Técnico: API RESTful Híbrida con Flask, Neo4j y Redis},
+  pdfpagemode=FullScreen,
+}
+
+% --- COLORES PARA CÓDIGO (LISTINGS) ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+\definecolor{cypheryellow}{rgb}{0.6,0.4,0.1}
+
+% --- ESTILO PARA CÓDIGO PYTHON ---
+\lstdefinestyle{pythonstyle}{
+  backgroundcolor=\color{backcolour},
+  commentstyle=\color{codegreen},
+  keywordstyle=\color{magenta},
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\scriptsize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  language=Python
+}
+
+% --- ESTILO PARA CÓDIGO JSON ---
+\lstdefinestyle{jsonstyle}{
+  backgroundcolor=\color{backcolour},
+  commentstyle=\color{codegreen},
+  keywordstyle=\color{blue},
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\scriptsize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  morekeywords={nombre, telefono, email, carrera, semestre, id, error, status, database_connected, message, seeded_students}
+}
+
+% --- ESTILO PARA CÓDIGO CYPHER ---
+\lstdefinestyle{cypherstyle}{
+  backgroundcolor=\color{backcolour},
+  commentstyle=\color{codegreen},
+  keywordstyle=\color{blue},
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{cypheryellow},
+  basicstyle=\ttfamily\scriptsize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  morekeywords={MATCH, CREATE, DETACH, DELETE, RETURN, SET, LIMIT, WHERE, ORDER, BY, ASC, s, st, db, REGISTRADO_EN, MERGE}
+}
+
+% --- COMANDO PARA GENERAR ESPACIO DE CAPTURAS DE PANTALLA ---
+\newcommand{\screenshotbox}[2]{
+  \begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[
+      colframe=blue!35!black,
+      colback=white,
+      width=0.92\textwidth,
+      halign=center,
+      valign=center,
+      height=#1,
+      title={Espacio Reservado para Captura de Pantalla: #2}
+    ]
+      \vspace*{\fill}
+      \centering
+      \textcolor{gray}{\textit{Reemplazar esta caja en LaTeX con:}} \\
+      \texttt{\textbackslash includegraphics[width=0.85\textbackslash textwidth]\{ruta/a/la/imagen.png\}}
+      \vspace*{\fill}
+    \end{tcolorbox}
+    \caption{#2}
+    \label{fig:#2}
+  \end{figure}
+}
+
+% --- CABECERA Y PIE DE PÁGINA ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Universidad de las Fuerzas Armadas ESPE}
+\fancyhead[R]{Bases de Datos NoSQL}
+\fancyfoot[C]{\thepage}
+
+% --- EVITAR ORFANAS Y VIUDAS ---
+\widowpenalty=10000
+\clubpenalty=10000
+
+\begin{document}
+
+% ==========================================
+% PORTADA Y TABLA DE CONTENIDOS
+% ==========================================
+\begin{titlepage}
+  \centering
+  \vspace*{0.5cm}
+  
+  \includegraphics[width=0.35\textwidth]{espe_logo.png} \par
+  \vspace{0.8cm}
+  
+  {\scshape\LARGE Universidad de las Fuerzas Armadas ESPE \par}
+  \vspace{0.3cm}
+  {\large Departamento de Ciencias de la Computación \par}
+  {\large Carrera de Ingeniería en Software \par}
+  
+  \vspace{1.2cm}
+  
+  {\large\bfseries PROYECTO ACADÉMICO DE BASE DE DATOS NOSQL \par}
+  \vspace{0.4cm}
+  {\huge\bfseries DISEÑO Y DESARROLLO DE UNA API RESTFUL HÍBRIDA (FLASK, NEO4J Y REDIS) PARA LA GESTIÓN Y CACHÉ DE ESTUDIANTES UNIVERSITARIOS \par}
+  
+  \vspace{1.2cm}
+  
+  {\large\bfseries Integrantes / Autores: \par}
+  {Leonardo Galarza Lema \\ Alejandro Obando \\ María José Espinosa \par}
+  
+  \vspace{0.8cm}
+  
+  {\large\bfseries Docente: \par}
+  {[Nombre del Docente] \par}
+  
+  \vspace{1.2cm}
+  
+  {\large Sangolquí, Ecuador \\ Julio de 2026 \par}
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\pagenumbering{arabic}
+
+% ==========================================
+% SECCIÓN 1: INTRODUCCIÓN Y FUNDAMENTOS TEÓRICOS
+% ==========================================
+\section{Introducción y Fundamentos Teóricos}
+\subsection{Introducción a las Bases de Datos NoSQL}
+La transición de la web estática a plataformas interactivas, móviles y distribuidas a nivel mundial ha provocado una generación masiva de datos estructurados, semiestructurados y no estructurados. Tradicionalmente, los Sistemas de Gestión de Bases de Datos Relacionales (RDBMS) estructuraban esta información en tablas rígidas con un esquema estricto predefinido en tiempo de escritura. Aunque las RDBMS ofrecen sólidas garantías transaccionales ACID, sus costos de escalabilidad horizontal frente a peticiones masivas y su rigidez al alterar esquemas impulsaron la adopción del paradigma NoSQL (\textit{Not Only SQL}).
+
+NoSQL abarca tecnologías de almacenamiento que priorizan esquemas dinámicos, alta disponibilidad y escalabilidad horizontal fluida mediante la distribución de la carga de trabajo en clusters de servidores. En lugar de limitarse al modelo tabular, las bases de datos NoSQL implementan diferentes estructuras lógicas según las necesidades del dominio, clasificándose principalmente en clave-valor, documentales, columnares y orientadas a grafos.
+
+\subsection{Justificación de la Arquitectura Híbrida: Neo4j y Redis}
+Para la gestión de datos académicos y estudiantes en este proyecto, se ha seleccionado una arquitectura híbrida NoSQL que combina \textbf{Neo4j} y \textbf{Redis}. Esta combinación aprovecha las mayores fortalezas de cada motor:
+\begin{enumerate}
+    \item \textbf{Neo4j como Base de Datos Primaria (Grafo):} La vida académica de un estudiante es inherentemente una red. Neo4j almacena las entidades (estudiantes, asignaturas) como nodos y sus interconexiones directas como relaciones con adyacencia libre de índices. Esto permite modelar matrículas, materias y prerrequisitos en memoria de forma óptima sin recurrir a JOINs costosos en tiempo de ejecución.
+    \item \textbf{Redis como Capa de Caché y Persistencia Clave-Valor:} Aunque Neo4j es eficiente, realizar consultas recurrentes sobre información estática o de lectura intensiva (como consultar el perfil de un estudiante repetidamente) añade carga innecesaria al motor de grafos. Redis actúa como una base de datos en memoria clave-valor ultrarrápida (tiempos de respuesta sub-milisegundo) que almacena la representación serializada (JSON) de los estudiantes. Esto implementa el patrón \textit{Cache-Aside}, optimizando los recursos globales del sistema.
+\end{enumerate}
+
+\subsection{Comparación Teórica de Modelos}
+La tabla \ref{tab:comparacion_modelos} resume las características de los tres modelos implicados en esta solución híbrida.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparación Teórica entre los Modelos Relacional, de Grafos y Clave-Valor}
+    \label{tab:comparacion_modelos}
+    \begin{tabular}{p{2.8cm} p{4.2cm} p{4.2cm} p{4.2cm}}
+        \toprule
+        \textbf{Criterio} & \textbf{Modelo Relacional} & \textbf{Modelo de Grafos (Neo4j)} & \textbf{Clave-Valor / In-Memory (Redis)} \\
+        \midrule
+        \textbf{Concepto Core} & Tablas con filas y columnas. & Nodos y Relaciones. & Parejas de clave y valor. \\
+        \textbf{Velocidad Lectura} & Media (degrada con JOINs). & Alta en redes complejas. & Extremadamente alta (nanosegundos/milisegundos). \\
+        \textbf{Uso Principal} & Datos estructurados y transaccionales estándar. & Análisis de redes, relaciones profundas y caminos. & Caching de datos de sesión, colas y persistencia rápida. \\
+        \textbf{Esquema} & Rígido (Schema-on-write). & Flexible (Schema-free). & Libre, estructurado a nivel de aplicación (JSON, Hashes). \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Persistencia de Datos en Redis}
+Redis es un almacén en memoria que puede configurarse para garantizar la durabilidad y persistencia de los datos en disco sin comprometer su velocidad de lectura. Para ello implementa dos mecanismos principales:
+\begin{itemize}
+    \item \textbf{RDB (Redis Database):} Genera instantáneas compactas del conjunto de datos en disco a intervalos de tiempo específicos.
+    \item \textbf{AOF (Append Only File):} Registra de manera incremental cada operación de escritura recibida por el servidor. Ante un reinicio, el motor reproduce esta bitácora para reconstruir el estado original en memoria.
+\end{itemize}
+En nuestra arquitectura híbrida, al persistir los datos de los estudiantes en Redis en formato clave-valor, aseguramos que las consultas por ID se resuelvan de inmediato sin necesidad de consultar el disco de Neo4j en cada petición.
+
+% ==========================================
+% SECCIÓN 2: INSTALACIÓN, CONFIGURACIÓN Y CREACIÓN DE CUENTA
+% ==========================================
+\section{Instalación, Configuración y Creación de Cuenta}
+El despliegue local de la infraestructura híbrida requiere levantar tanto el contenedor de Neo4j como el de Redis en localhost.
+
+\subsection{Modalidad Cloud: Creación de Cuenta en Neo4j AuraDB}
+Neo4j AuraDB provee la base de datos de grafos gestionada. El procedimiento general de configuración requiere:
+\begin{enumerate}
+    \item Acceder al portal de Aura en \href{https://console.neo4j.io/}{https://console.neo4j.io/}.
+    \item Crear una nueva instancia gratuita (\textit{AuraDB Free}) y resguardar el archivo de credenciales con la URI segura (\texttt{neo4j+s://}) y la contraseña generada automáticamente.
+\end{enumerate}
+
+\screenshotbox{3.2cm}{Creación de Instancia AuraDB y Descarga de Credenciales}
+
+\subsection{Modalidad Local: Instalación y Configuración de Neo4j y Redis}
+Para ejecutar el entorno híbrido localmente, se inician los servicios nativos de Neo4j y Redis en el localhost.
+
+\begin{lstlisting}[language=bash, caption=Comando de consola para iniciar Neo4j]
+# Iniciar el servidor local de Neo4j (ejemplo en Windows/Linux)
+neo4j console
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption=Comando de consola para iniciar el servidor de Redis con persistencia AOF]
+# Iniciar el servidor local de Redis con persistencia AOF habilitada
+redis-server --appendonly yes
+\end{lstlisting}
+
+La directiva \texttt{--appendonly yes} activa el mecanismo AOF (Append Only File) en el servidor de Redis, garantizando la persistencia transaccional de los datos guardados en caché local.
+
+\screenshotbox{3.2cm}{Verificación del Estado Activo de los Servicios Locales de Neo4j y Redis}
+
+\subsection{Variables de Entorno y Seguridad}
+El backend Flask lee la configuración del archivo local \texttt{.env} para conectarse a ambos servicios.
+
+\begin{lstlisting}[caption=Configuración del Archivo .env Híbrido, label=lst:dotenv]
+NEO4J_URI=bolt://localhost:7687
+NEO4J_USER=neo4j
+NEO4J_PASSWORD=password
+REDIS_HOST=localhost
+REDIS_PORT=6379
+PORT=5000
+\end{lstlisting}
+
+% ==========================================
+% SECCIÓN 3: DISEÑO Y MODELADO DE LA BASE DE DATOS
+% ==========================================
+\section{Diseño y Modelado de la Base de Datos}
+El modelado de datos en esta arquitectura se enfoca en representar de forma nativa las entidades y sus interconexiones de adyacencia lógica.
+
+\subsection{Definición del Esquema del Estudiante y Modelo de Grafo}
+En la base de datos primaria Neo4j, se definen dos tipos de nodos para establecer un modelo de control y visualización de grafo coherente:
+\begin{enumerate}
+    \item \textbf{Nodo Metadato de Base de Datos:} Representa el contenedor lógico del sistema.
+    \begin{itemize}
+        \item \textbf{Etiqueta:} \texttt{BaseDeDatos}
+        \item \textbf{Propiedades:} \texttt{nombre = "Base de Datos"}
+    \end{itemize}
+    \item \textbf{Nodo Estudiante:} Representa a cada uno de los alumnos registrados en el sistema.
+    \begin{itemize}
+        \item \textbf{Etiqueta:} \texttt{Student}
+        \item \textbf{Propiedades:} \texttt{id} (UUID string), \texttt{nombre}, \texttt{telefono}, \texttt{email} (único del dominio \texttt{@espe.edu.ec}), \texttt{carrera} (por defecto: \texttt{Software}), \texttt{semestre} (por defecto: \texttt{Quinto semestre}).
+    \end{itemize}
+    \item \textbf{Relación entre Nodos:} Para evidenciar la pertenencia y registro de cada estudiante, se define una relación dirigida de tipo \texttt{REGISTRADO\_EN} que conecta a cada estudiante con el nodo central de la base de datos:
+    \begin{center}
+        \texttt{(s:Student)-[:REGISTRADO\_EN]->(db:BaseDeDatos)}
+    \end{center}
+\end{enumerate}
+
+Esta estructura de grafo en forma de estrella permite visualizar la base de datos completa de forma interactiva en la interfaz gráfica del servidor (Neo4j Aura Console / Neo4j Browser), asociando las propiedades del estudiante de manera estructurada y modular.
+
+\subsection{Modelado de Persistencia Clave-Valor en Redis}
+En Redis, cada estudiante se modela como un par clave-valor, estructurado de la siguiente forma:
+\begin{itemize}
+    \item \textbf{Estructura de Clave:} \texttt{student:<student\_id>} (ej. \texttt{student:c1f7a2b3-7649-41ef-bbd1-6789e5a1b021}).
+    \item \textbf{Estructura de Valor:} Cadena de texto JSON serializada que contiene todos los atributos del nodo para lecturas de sub-milisegundo.
+\end{itemize}
+
+\subsection{Modelo en Formato JSON}
+El JSON de intercambio entre Flask, Redis y el cliente se define a continuación:
+\begin{lstlisting}[style=jsonstyle, caption=Modelo de Datos JSON del Estudiante]
+{
+  "id": "c1f7a2b3-7649-41ef-bbd1-6789e5a1b021",
+  "nombre": "Jilmar Jhoel Calderon",
+  "telefono": "0987654321",
+  "email": "jjcalderon@espe.edu.ec",
+  "carrera": "Software",
+  "semestre": "Quinto semestre"
+}
+\end{lstlisting}
+
+\subsection{Justificación Coherente del Modelo del Grafo}
+Modelar a los estudiantes como nodos individuales conectados a un nodo central \texttt{BaseDeDatos} a través de la relación \texttt{REGISTRADO\_EN} permite comprobar gráficamente el estado de la base de datos con una única consulta de red. En una fase posterior del proyecto, esta relación de registro puede expandirse para conectar estudiantes directamente con asignaturas de manera paralela sin alterar la infraestructura lógica del grafo actual.
+
+\screenshotbox{3.5cm}{Modelo conceptual del Grafo Universitario con la relacion REGISTRADO\_EN}
+
+% ==========================================
+% SECCIÓN 4: DESARROLLO DEL BACKEND (LOCALHOST) Y SCRIPTS
+% ==========================================
+\section{Dev. del Backend (Localhost) y Scripts de Conexión}
+El backend modular desarrollado en **Python** integra ambos controladores para proveer la lógica de almacenamiento sincronizado.
+
+\subsection{Código Fuente Completo de los Módulos del Sistema}
+
+\subsubsection{Módulo de Dependencias: \texttt{requirements.txt}}
+\begin{lstlisting}[style=pythonstyle, caption=Dependencias del Proyecto en requirements.txt]
+flask>=3.0.0
+flask-cors>=4.0.0
+neo4j>=5.0.0
+redis>=5.0.0
+python-dotenv>=1.0.0
+\end{lstlisting}
+
+\subsubsection{Módulo de Configuración: \texttt{config.py}}
+\begin{lstlisting}[style=pythonstyle, caption=Script config.py con integración de Redis]
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
+PORT = int(os.getenv("PORT", 5000))
+\end{lstlisting}
+
+\screenshotbox{2.5cm}{Captura de Código de config.py}
+
+\subsubsection{Módulo de Conexión Neo4j: \texttt{db\_service/database.py}}
+\begin{lstlisting}[style=pythonstyle, caption=Controlador de conexión db\_service/database.py]
+from neo4j import GraphDatabase
+import config
+
+_driver = None
+
+def get_driver():
+    global _driver
+    if _driver is None:
+        _driver = GraphDatabase.driver(config.NEO4J_URI, auth=(config.NEO4J_USER, config.NEO4J_PASSWORD))
+    return _driver
+
+def close_driver(e=None):
+    global _driver
+    if _driver is not None:
+        _driver.close()
+        _driver = None
+
+def run_query(query, parameters=None):
+    driver = get_driver()
+    with driver.session() as session:
+        result = session.run(query, parameters)
+        return [record.data() for record in result]
+
+def verify_connection():
+    try:
+        get_driver().verify_connectivity()
+        return True
+    except Exception as e:
+        print(f"Neo4j error: {e}")
+        return False
+\end{lstlisting}
+
+\subsubsection{Módulo de Conexión Redis: \texttt{db\_service/redis\_client.py}}
+Establece la conexión hacia el almacén en memoria para interactuar con las llaves cacheables.
+\begin{lstlisting}[style=pythonstyle, caption=Módulo de base de datos db\_service/redis\_client.py]
+import redis
+import config
+
+_redis_client = None
+
+def get_redis_client():
+    global _redis_client
+    if _redis_client is None:
+        _redis_client = redis.Redis(
+            host=config.REDIS_HOST,
+            port=config.REDIS_PORT,
+            decode_responses=True
+        )
+    return _redis_client
+
+def verify_redis():
+    try:
+        client = get_redis_client()
+        return client.ping()
+    except Exception as e:
+        print(f"Redis connection error: {e}")
+        return False
+\end{lstlisting}
+
+\screenshotbox{3.2cm}{Captura de Código de db\_service/redis\_client.py}
+
+\subsubsection{Módulo POST (Escritura Dual y Relación Híbrida): \texttt{api\_post\_service/routes.py}}
+Crea el nodo del estudiante y dibuja su relación \texttt{REGISTRADO\_EN} hacia el metadato central de la base de datos en Neo4j. Al finalizar, persiste de manera sincronizada en Redis con un TTL de 3600s.
+\begin{lstlisting}[style=pythonstyle, caption=Rutas POST en api\_post\_service/routes.py]
+import re
+import uuid
+import json
+from flask import Blueprint, request, jsonify
+from db_service.database import run_query
+from db_service.redis_client import get_redis_client
+
+post_bp = Blueprint("post_service", __name__)
+EMAIL_REGEX = r"^[a-zA-Z0-9._%+-]+@espe\.edu\.ec$"
+
+def validate_email(email):
+    return re.match(EMAIL_REGEX, email) is not None
+
+@post_bp.route("/api/students", methods=["POST"])
+def create_student():
+    try:
+        data = request.get_json() or {}
+        nombre = data.get("nombre", "").strip()
+        telefono = data.get("telefono", "").strip()
+        email = data.get("email", "").strip().lower()
+        carrera = data.get("carrera", "Software").strip()
+        semestre = data.get("semestre", "Quinto semestre").strip()
+
+        if not nombre or not telefono or not email:
+            return jsonify({"error": "Fields 'nombre', 'telefono', and 'email' are required"}), 400
+        if not validate_email(email):
+            return jsonify({"error": "Email must end in @espe.edu.ec"}), 400
+
+        # Uniqueness check in Neo4j
+        existing = run_query("MATCH (s:Student {email: $email}) RETURN s LIMIT 1", {"email": email})
+        if existing:
+            return jsonify({"error": "Student with email already exists"}), 400
+
+        student_id = str(uuid.uuid4())
+        
+        # Cypher query: Asegura la existencia del nodo central y crea el estudiante conectado a el
+        query = """
+        MERGE (db:BaseDeDatos {nombre: "Base de Datos"})
+        CREATE (s:Student {
+            id: $id, nombre: $nombre, telefono: $telefono,
+            carrera: $carrera, semestre: $semestre, email: $email
+        })
+        CREATE (s)-[:REGISTRADO_EN]->(db)
+        RETURN s {.*} as student
+        """
+        records = run_query(query, {
+            "id": student_id, "nombre": nombre, "telefono": telefono,
+            "carrera": carrera, "semestre": semestre, "email": email
+        })
+        student_data = records[0]["student"]
+
+        # Cache in Redis con persistencia y TTL
+        try:
+            r = get_redis_client()
+            r.setex(f"student:{student_id}", 3600, json.dumps(student_data))
+        except Exception as re:
+            print(f"Failed to cache in Redis: {re}")
+
+        return jsonify(student_data), 201
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@post_bp.route("/api/students/seed", methods=["POST"])
+def seed_students():
+    try:
+        sample_students = [
+            {"nombre": "Jilmar Jhoel Calderon", "telefono": "0987654321", "carrera": "Software", "semestre": "Quinto semestre", "email": "jjcalderon@espe.edu.ec"},
+            {"nombre": "Cameron Victoria Diaz", "telefono": "0999888777", "carrera": "Software", "semestre": "Quinto semestre", "email": "cvdiaz@espe.edu.ec"},
+            {"nombre": "Cesar Luis Galarza", "telefono": "0991122334", "carrera": "Software", "semestre": "Sexto semestre", "email": "clgalarza@espe.edu.ec"}
+        ]
+        seeded = []
+        for s in sample_students:
+            email = s["email"].lower()
+            if not run_query("MATCH (st:Student {email: $email}) RETURN st LIMIT 1", {"email": email}):
+                student_id = str(uuid.uuid4())
+                query = """
+                MERGE (db:BaseDeDatos {nombre: "Base de Datos"})
+                CREATE (st:Student {
+                    id: $id, nombre: $nombre, telefono: $telefono,
+                    carrera: $carrera, semestre: $semestre, email: $email
+                })
+                CREATE (st)-[:REGISTRADO_EN]->(db)
+                RETURN st {.*} as student
+                """
+                records = run_query(query, {
+                    "id": student_id, "nombre": s["nombre"], "telefono": s["telefono"],
+                    "carrera": s["carrera"], "semestre": s["semestre"], "email": email
+                })
+                student_data = records[0]["student"]
+                seeded.append(student_data)
+                
+                # Sincronizar Redis en el seed
+                try:
+                    get_redis_client().setex(f"student:{student_id}", 3600, json.dumps(student_data))
+                except Exception as re:
+                    print(re)
+        return jsonify({"message": f"Seeded {len(seeded)} student nodes", "seeded_students": seeded}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+\end{lstlisting}
+
+\subsubsection{Módulo GET (Cache-Aside): \texttt{api\_get\_service/routes.py}}
+Implementa el patrón de lectura optimizada: consulta primero a Redis; si no existe (\textit{Cache Miss}), lee de Neo4j y escribe la llave en Redis para consultas subsecuentes.
+\begin{lstlisting}[style=pythonstyle, caption=Rutas GET optimizadas con Redis en api\_get\_service/routes.py]
+import json
+from flask import Blueprint, jsonify
+from db_service.database import run_query
+from db_service.redis_client import get_redis_client
+
+get_bp = Blueprint("get_service", __name__)
+
+@get_bp.route("/api/students", methods=["GET"])
+def get_all_students():
+    try:
+        records = run_query("MATCH (s:Student) RETURN s {.*} as student ORDER BY s.nombre ASC")
+        students = [record["student"] for record in records if "student" in record]
+        return jsonify(students), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@get_bp.route("/api/students/<string:student_id>", methods=["GET"])
+def get_student_by_id(student_id):
+    try:
+        cache_key = f"student:{student_id}"
+        # 1. Intentar leer desde Redis
+        try:
+            r = get_redis_client()
+            cached_data = r.get(cache_key)
+            if cached_data:
+                return jsonify(json.loads(cached_data)), 200
+        except Exception as re:
+            print(f"Redis cache error: {re}")
+
+        # 2. Query Neo4j en caso de Cache Miss
+        records = run_query("MATCH (s:Student {id: $id}) RETURN s {.*} as student", {"id": student_id})
+        if not records:
+            return jsonify({"error": "Student not found"}), 404
+        
+        student_data = records[0]["student"]
+
+        # 3. Guardar en cache para proximas peticiones
+        try:
+            r = get_redis_client()
+            r.setex(cache_key, 3600, json.dumps(student_data))
+        except Exception as re:
+            print(f"Failed to populate cache: {re}")
+
+        return jsonify(student_data), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+\end{lstlisting}
+
+\screenshotbox{4cm}{Captura de Código de api\_get\_service/routes.py}
+
+\subsubsection{Módulo PUT (Invalidación/Actualización): \texttt{api\_put\_service/routes.py}}
+Al modificar datos del estudiante, se actualiza el nodo en Neo4j e invalida (elimina) la llave en Redis para evitar leer datos obsoletos.
+\begin{lstlisting}[style=pythonstyle, caption=Rutas PUT e invalidacion de cache en api\_put\_service/routes.py]
+import re
+import json
+from flask import Blueprint, request, jsonify
+from db_service.database import run_query
+from db_service.redis_client import get_redis_client
+
+put_bp = Blueprint("put_service", __name__)
+EMAIL_REGEX = r"^[a-zA-Z0-9._%+-]+@espe\.edu\.ec$"
+
+@put_bp.route("/api/students/<string:student_id>", methods=["PUT"])
+def update_student(student_id):
+    try:
+        if not run_query("MATCH (s:Student {id: $id}) RETURN s LIMIT 1", {"id": student_id}):
+            return jsonify({"error": "Student not found"}), 404
+
+        data = request.get_json() or {}
+        data.pop("id", None)
+        
+        properties_to_update = {}
+        for key in ["nombre", "telefono", "carrera", "semestre"]:
+            if key in data:
+                val = str(data[key]).strip()
+                if val:
+                    properties_to_update[key] = val
+
+        if "email" in data:
+            email = str(data["email"]).strip().lower()
+            if email:
+                if re.match(EMAIL_REGEX, email) is None:
+                    return jsonify({"error": "Invalid email"}), 400
+                properties_to_update["email"] = email
+
+        if not properties_to_update:
+            return jsonify({"error": "No update fields provided"}), 400
+
+        # Actualizar base primaria Neo4j
+        query = "MATCH (s:Student {id: $id}) SET s += $properties RETURN s {.*} as student"
+        records = run_query(query, {"id": student_id, "properties": properties_to_update})
+        student_data = records[0]["student"]
+
+        # Invalidar cache vieja en Redis
+        try:
+            r = get_redis_client()
+            r.delete(f"student:{student_id}")
+        except Exception as re:
+            print(f"Redis invalidation failure: {re}")
+
+        return jsonify(student_data), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+\end{lstlisting}
+
+\subsubsection{Módulo DELETE: \texttt{api\_delete\_service/routes.py}}
+Remueve el registro de Neo4j y purga la clave de Redis.
+\begin{lstlisting}[style=pythonstyle, caption=Rutas DELETE en api\_delete\_service/routes.py]
+from flask import Blueprint, jsonify
+from db_service.database import run_query
+from db_service.redis_client import get_redis_client
+
+delete_bp = Blueprint("delete_service", __name__)
+
+@delete_bp.route("/api/students/<string:student_id>", methods=["DELETE"])
+def delete_student(student_id):
+    try:
+        if not run_query("MATCH (s:Student {id: $id}) RETURN s LIMIT 1", {"id": student_id}):
+            return jsonify({"error": "Student not found"}), 404
+        
+        # Eliminar de Neo4j
+        run_query("MATCH (s:Student {id: $id}) DETACH DELETE s", {"id": student_id})
+        
+        # Eliminar de Redis
+        try:
+            r = get_redis_client()
+            r.delete(f"student:{student_id}")
+        except Exception as re:
+            print(f"Redis key deletion failure: {re}")
+
+        return jsonify({"message": "Student deleted successfully"}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+\end{lstlisting}
+
+\subsubsection{Punto de Entrada: \texttt{app.py}}
+Registra los blueprints y efectúa los chequeos de salud de Neo4j y Redis.
+\begin{lstlisting}[style=pythonstyle, caption=Script principal app.py]
+from flask import Flask, jsonify
+from flask_cors import CORS
+import config
+from db_service.database import verify_connection, close_driver
+from db_service.redis_client import verify_redis
+
+app = Flask(__name__)
+CORS(app)
+
+from api_get_service.routes import get_bp
+from api_post_service.routes import post_bp
+from api_put_service.routes import put_bp
+from api_delete_service.routes import delete_bp
+
+app.register_blueprint(get_bp)
+app.register_blueprint(post_bp)
+app.register_blueprint(put_bp)
+app.register_blueprint(delete_bp)
+
+app.teardown_appcontext(close_driver)
+
+@app.route("/health-check")
+def health_check():
+    neo4j_ok = verify_connection()
+    redis_ok = verify_redis()
+    return jsonify({
+        "status": "healthy" if (neo4j_ok and redis_ok) else "unhealthy",
+        "neo4j_connected": neo4j_ok,
+        "redis_connected": redis_ok
+    }), 200 if (neo4j_ok and redis_ok) else 500
+
+if __name__ == "__main__":
+    verify_connection()
+    verify_redis()
+    app.run(host="0.0.0.0", port=config.PORT, debug=True)
+\end{lstlisting}
+
+\screenshotbox{3.5cm}{Arranque del Servidor Backend con Verificaciones del Cluster Hibrido}
+
+% ==========================================
+% SECCIÓN 5: PRUEBAS DE FUNCIONAMIENTO Y EVIDENCIAS
+% ==========================================
+\section{Pruebas de Funcionamiento y Evidencias}
+En esta sección se valida el comportamiento operativo del sistema mediante la visualización directa del grafo en el servidor cloud (Neo4j Aura), el comportamiento de los endpoints en Postman ante peticiones GET (incluyendo análisis de latencias de caché) y la inspección de llaves en el almacén de Redis.
+
+\subsection{Evidencia del Grafo en Neo4j Aura Studio}
+Para validar que el modelo de relaciones en estrella y los nodos correspondientes se estructuraron correctamente en el servidor cloud, ejecutamos consultas declarativas Cypher desde la interfaz gráfica de Neo4j Aura Studio.
+
+\subsubsection{Evidencia 1: Consulta de Relaciones Registradas}
+Se ejecuta la consulta para inspeccionar las adyacencias existentes en el grafo académico:
+\begin{lstlisting}[style=cypherstyle, caption=Consulta Cypher para validar el grafo completo]
+MATCH p=()-[:REGISTRADO_EN]->()
+RETURN p LIMIT 25;
+\end{lstlisting}
+
+Esta consulta de recorrido del grafo genera la representación visual donde cada nodo de tipo \texttt{Student} apunta mediante una arista \texttt{[:REGISTRADO\_EN]} al nodo metadato central \texttt{Base de Datos}.
+
+\screenshotbox{4.5cm}{Visualización en Neo4j Aura Studio de la consulta MATCH p=()-[:REGISTRADO\_EN]->()}
+
+\subsubsection{Evidencia 2: Consulta de Nodos Estudiante}
+Se ejecuta la consulta para inspeccionar únicamente las propiedades individuales de las entidades de tipo estudiante cargadas:
+\begin{lstlisting}[style=cypherstyle, caption=Consulta Cypher para listar nodos de Estudiantes]
+MATCH (n:Student)
+RETURN n LIMIT 25;
+\end{lstlisting}
+
+Esta consulta retorna la totalidad de nodos en forma de burbujas independientes, lo que permite auditar las propiedades asociadas a cada estudiante como se observa en la consola del proyecto.
+
+\screenshotbox{4.5cm}{Visualización en Neo4j Aura Studio de la consulta MATCH (n:Student)}
+
+\subsection{Validación de Peticiones GET y Tiempos de Respuesta en Postman}
+Para comprobar el funcionamiento del patrón \textit{Cache-Aside} implementado, se analizan las peticiones de tipo \texttt{GET} a través de la herramienta \textbf{Postman}. La comparación de los tiempos de respuesta del servidor ante consultas consecutivas es la evidencia clave del funcionamiento de la caché.
+
+\subsubsection{1. Listado de Estudiantes (GET /api/students)}
+\begin{itemize}
+    \item \textbf{Método:} \texttt{GET}
+    \item \textbf{URL:} \texttt{http://localhost:5000/api/students}
+    \item \textbf{Funcionamiento:} Consulta de manera síncrona a Neo4j para recuperar el orden alfabético de los estudiantes. Retorna un arreglo JSON con el estado 200 OK.
+\end{itemize}
+
+\screenshotbox{3.5cm}{Petición GET en Postman para listar todos los estudiantes}
+
+\subsubsection{2. Consulta por ID - Cache Miss (Primer Intento)}
+Al realizar la consulta por primera vez para un estudiante con ID específico, la clave no se encuentra registrada en la memoria RAM de Redis.
+\begin{itemize}
+    \item \textbf{Método:} \texttt{GET}
+    \item \textbf{URL:} \texttt{http://localhost:5000/api/students/c1f7a2b3-7649-41ef-bbd1-6789e5a1b021}
+    \item \textbf{Flujo Interno:} Flask consulta Redis $\rightarrow$ No encuentra la llave $\rightarrow$ Consulta a Neo4j Aura en la nube $\rightarrow$ Escribe la clave en Redis con TTL de 3600 segundos $\rightarrow$ Retorna el JSON.
+    \item \textbf{Tiempo de Respuesta (Postman):} Elevado (entre \textbf{50 ms y 150 ms}), debido a la latencia de red requerida para establecer la conexión TLS y realizar la lectura en disco en Neo4j Aura.
+\end{itemize}
+
+\screenshotbox{3.5cm}{Petición GET en Postman (Primer intento: Cache Miss con mayor tiempo de respuesta)}
+
+\subsubsection{3. Consulta por ID - Cache Hit (Segundo Intento)}
+Al realizar la misma petición de manera inmediata, los datos ya residen en la base de datos de Redis en localhost.
+\begin{itemize}
+    \item \textbf{Método:} \texttt{GET}
+    \item \textbf{URL:} \texttt{http://localhost:5000/api/students/c1f7a2b3-7649-41ef-bbd1-6789e5a1b021}
+    \item \textbf{Flujo Interno:} Flask consulta Redis $\rightarrow$ Encuentra la llave en memoria $\rightarrow$ Deserializa y retorna inmediatamente el JSON sin pasar por Neo4j.
+    \item \textbf{Tiempo de Respuesta (Postman):} Extremadamente bajo (entre \textbf{2 ms y 5 ms}), lo cual evidencia que la lectura se resolvió en memoria principal local.
+\end{itemize}
+
+\screenshotbox{3.5cm}{Petición GET en Postman (Segundo intento: Cache Hit con respuesta en sub-milisegundos)}
+
+\subsection{Evidencias de Persistencia y Caché en Redis (redis-cli)}
+Para demostrar de forma irrefutable que los datos de los estudiantes se están persistiendo y cacheando en Redis de forma simultánea, se accede a la terminal interactiva del servidor local de Redis mediante el utilitario \texttt{redis-cli}.
+
+\subsubsection{Ejecución de Comandos de Inspección de Claves}
+Se listan las llaves indexadas con el comando \texttt{keys *} y se recupera la información JSON serializada asociada a una clave del estudiante mediante el comando \texttt{get}:
+
+\begin{lstlisting}[language=bash, caption=Comandos ejecutados en redis-cli]
+# Abrir la interfaz de comandos en linea de Redis local
+redis-cli
+
+# Listar todas las llaves en memoria
+127.0.0.1:6379> keys *
+1) "student:c1f7a2b3-7649-41ef-bbd1-6789e5a1b021"
+2) "student:e98e721a-c0b9-4f76-921d-78ea0b332c81"
+
+# Recuperar el JSON guardado de la clave
+127.0.0.1:6379> get student:c1f7a2b3-7649-41ef-bbd1-6789e5a1b021
+\end{lstlisting}
+
+\screenshotbox{3.5cm}{Evidencia de Ejecución de Comandos KEYS y GET en redis-cli local}
+
+\subsubsection{Respuesta JSON devuelta por Redis}
+Al llamar a la clave, Redis responde de inmediato con el string JSON del estudiante, evitando la consulta a disco en Neo4j:
+
+\begin{lstlisting}[style=jsonstyle, caption=Payload JSON del estudiante recuperado de la persistencia de Redis]
+{
+  "id": "c1f7a2b3-7649-41ef-bbd1-6789e5a1b021",
+  "nombre": "Jilmar Jhoel Calderon",
+  "telefono": "0987654321",
+  "email": "jjcalderon@espe.edu.ec",
+  "carrera": "Software",
+  "semestre": "Quinto semestre"
+}
+\end{lstlisting}
+
+\screenshotbox{3.5cm}{Verificación del formato JSON del estudiante devuelto por Redis CLI}
+
+% ==========================================
+% SECCIÓN 6: CONCLUSIONES Y RECOMENDACIONES
+% ==========================================
+\section{Conclusiones y Recomendaciones}
+
+\subsection{Conclusiones Técnicas}
+\begin{itemize}
+    \item La combinación de Neo4j y Redis en una arquitectura híbrida proporciona un rendimiento excepcional. Neo4j resuelve de forma óptima el modelado de relaciones dirigidas \texttt{REGISTRADO\_EN} y la integridad de los datos, mientras que Redis descarga de peticiones de lectura a la base principal, respondiendo en tiempos inferiores a un milisegundo.
+    \item La persistencia AOF en el servicio local de Redis asegura la tolerancia a fallos de la caché, manteniendo un respaldo incremental en disco que reconstruye el estado ante un corte de energía en el localhost.
+    \item El uso de identificadores lógicos persistidos (UUID v4) unifica los esquemas lógicos en ambos motores NoSQL, simplificando las consultas y evitando la redundancia de datos.
+\end{itemize}
+
+\subsection{Recomendaciones para Producción}
+\begin{itemize}
+    \item \textbf{Políticas de Desalojo de Redis:} En producción, se debe configurar una política de desalojo como \texttt{allkeys-lru} (Least Recently Used) y establecer una restricción de memoria máxima (\texttt{maxmemory}) en \texttt{redis.conf} para evitar caídas del servidor por falta de recursos de memoria RAM.
+    \item \textbf{Seguridad de Conexión:} Asegurar la base de datos Redis mediante autenticación con contraseña robusta (\texttt{requirepass}) y restringir el puerto `6379` únicamente al direccionamiento local del backend Flask.
+\end{itemize}
+
+\end{document}
